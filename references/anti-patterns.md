@@ -143,7 +143,7 @@ The most common VDD failure modes, their symptoms, and how to fix them.
 - Strategy lacks UX considerations, accessibility requirements, browser support matrix
 - Implementation discovers missing patterns weeks later
 
-**Fix:** Phase 2 Step 2.1 is mandatory: AI must load domain-primers matching the vision's target domains. The AI must cite domain-primer research in strategy.md. This one has no automated check: the coverage invariants judge ids and serves links, not whether the
+**Fix:** Step 0 of the `vdd-strategy` skill is mandatory: AI must load the domain-primers the domain-to-primer table selects (`SKILL.md:170-176`), including the two unconditional ones, and cite domain-primer research in strategy.md. This one has no automated check: the coverage invariants judge ids and serves links, not whether the
 research was done, so an un-researched domain passes the tool and fails in review. The skill's
 checklist is the only place it is caught — which is why it is a checklist item and not a gate.
 
