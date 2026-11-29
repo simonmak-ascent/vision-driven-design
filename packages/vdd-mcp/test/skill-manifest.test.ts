@@ -113,6 +113,27 @@ describe('skill manifest', () => {
     expect(body).toContain('Gap Analysis');
   });
 
+  // Anti-Pattern 2 makes research a MUST for this phase
+  // (references/anti-patterns.md:19-27), and the template carries the result at
+  // references/artifact-templates.md:202-255 plus a Key Research Finding per
+  // pillar. The skill opened with the counts and never asked for the research.
+  it('vdd-strategy researches before it writes pillars', () => {
+    const body = getSkill('vdd-strategy')!.text;
+    const research = body.search(/^## Step 0 — Research/m);
+    const pillars = body.search(/^## .*Generate one pillar per goal/m);
+    expect(research, 'no "Step 0 — Research" heading').toBeGreaterThan(-1);
+    expect(pillars, 'no pillar-generation step').toBeGreaterThan(-1);
+    expect(research).toBeLessThan(pillars);
+    // Read from Step 0 alone. `Research Synthesis`, `Key Research Finding` and
+    // `locator` also appear in Steps 2–3, so a whole-body `toContain` stays green
+    // after Step 0 is hollowed out to "Do research.".
+    const nextHeading = body.indexOf('\n## ', research + 1);
+    const stepZero = body.slice(research, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of ['Research Synthesis', 'Key Research Finding', 'Domain Primers Loaded', 'locator']) {
+      expect(stepZero, `Step 0 does not mention "${token}"`).toContain(token);
+    }
+  });
+
   it('lists every skill without its body', () => {
     const listed = listSkills();
     expect(listed.map((skill) => skill.name).sort()).toEqual(DIRECTORY_NAMES);
