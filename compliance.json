@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_branch": "main",
+  "merge": "pr-required",
+  "verify": [
+    "pnpm install --no-frozen-lockfile",
+    "pnpm -r build",
+    "pnpm check",
+    "pnpm test",
+    "node scripts/gen-skill-manifest.mjs --check",
+    "node scripts/bundle-api.mjs --check"
+  ],
+  "deploy": {
+    "kind": "publish",
+    "registry": "npm",
+    "package": "@simonmak-ascent/mcp"
+  }
+}
