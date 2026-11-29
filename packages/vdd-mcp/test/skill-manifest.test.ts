@@ -97,6 +97,22 @@ describe('skill manifest', () => {
     });
   }
 
+  // The tactics phase's reference material says it MUST audit the codebase before
+  // it writes an action item (references/anti-patterns.md:31-39), and the template
+  // fixes the audit's shape (references/artifact-templates.md:299-327). The skill is
+  // the procedure the agent reads at that phase and it named neither, so the order
+  // is asserted here: discovery first, action items after.
+  it('vdd-tactics discovers the codebase before it generates action items', () => {
+    const body = getSkill('vdd-tactics')!.text;
+    const discovery = body.search(/^## Step 0 — Deep discovery/m);
+    const actions = body.search(/^## .*Generate one action per pillar/m);
+    expect(discovery, 'no "Step 0 — Deep discovery" heading').toBeGreaterThan(-1);
+    expect(actions, 'no action-generation step').toBeGreaterThan(-1);
+    expect(discovery).toBeLessThan(actions);
+    expect(body).toContain('Codebase Audit');
+    expect(body).toContain('Gap Analysis');
+  });
+
   it('lists every skill without its body', () => {
     const listed = listSkills();
     expect(listed.map((skill) => skill.name).sort()).toEqual(DIRECTORY_NAMES);
