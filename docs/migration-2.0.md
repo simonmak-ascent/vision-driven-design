@@ -43,7 +43,7 @@ consumes matches the text.
 | Removed | Successor |
 |---|---|
 | `start_vdd_project` | skill `vdd-constitution`, opening section |
-| `implement_next_task` | skill `vdd-implement`, opening section |
+| `implement_next_task` | skill `vdd-implement`, `Step 1 — Pick the task` |
 | `change_requirement` | `vdd_amend` + the skill of the phase the change lands in |
 | `init` | skill `vdd-constitution` |
 | `vision` | skill `vdd-vision` |

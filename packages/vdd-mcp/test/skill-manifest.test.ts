@@ -155,6 +155,29 @@ describe('skill manifest', () => {
     }
   });
 
+  // Anti-Pattern 9 makes a fresh context per task a MUST
+  // (references/anti-patterns.md:105-112). Steps 0–2 named the task, the
+  // implementation and the commit, and never the context, so a long session
+  // carried TK-002's decisions into TK-008. The repo already promised this in
+  // its own summary (SKILL.md:130, "fresh context per task").
+  it('vdd-implement starts a fresh context before it picks the task', () => {
+    const body = getSkill('vdd-implement')!.text;
+    const fresh = body.search(/^## Step \d+ — Start a fresh context/m);
+    const pick = body.search(/^## Step \d+ — Pick the task/m);
+    expect(fresh, 'no "Start a fresh context" step').toBeGreaterThan(-1);
+    expect(pick, 'no task-picking step').toBeGreaterThan(-1);
+    expect(fresh).toBeLessThan(pick);
+    const nextHeading = body.indexOf('\n## ', fresh + 1);
+    const step = body.slice(fresh, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of [
+      'anti-patterns.md:105-112',
+      'Include only what is relevant',
+      'constitution.md',
+    ]) {
+      expect(step, `the fresh-context step does not carry "${token}"`).toContain(token);
+    }
+  });
+
   it('lists every skill without its body', () => {
     const listed = listSkills();
     expect(listed.map((skill) => skill.name).sort()).toEqual(DIRECTORY_NAMES);
