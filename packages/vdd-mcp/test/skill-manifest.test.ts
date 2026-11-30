@@ -134,6 +134,79 @@ describe('skill manifest', () => {
     }
   });
 
+  // Anti-Pattern 6 fixes the form an action item must take so that the specs
+  // phase, which has no other context, does not invent one
+  // (references/anti-patterns.md:66-73). Step 2 generates the items and never
+  // named the form. Sliced to Step 2: the form belongs where the item is
+  // written, and a whole-body `toContain` would stay green if it were moved into
+  // a later summary and hollowed out here.
+  it('vdd-tactics writes action items a context-free agent can spec from', () => {
+    const body = getSkill('vdd-tactics')!.text;
+    const generate = body.search(/^## Step \d+ — Generate one action per pillar/m);
+    expect(generate, 'no action-generation step').toBeGreaterThan(-1);
+    const nextHeading = body.indexOf('\n## ', generate + 1);
+    const step = body.slice(generate, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of [
+      'anti-patterns.md:66-73',
+      '<verb> <object> for <audience> to achieve <outcome>',
+      'cart abandonment',
+    ]) {
+      expect(step, `the action-generation step does not carry "${token}"`).toContain(token);
+    }
+  });
+
+  // Anti-Pattern 9 makes a fresh context per task a MUST
+  // (references/anti-patterns.md:105-112). Steps 0–2 named the task, the
+  // implementation and the commit, and never the context, so a long session
+  // carried TK-002's decisions into TK-008. The repo already promised this in
+  // its own summary (SKILL.md:130, "fresh context per task").
+  it('vdd-implement starts a fresh context before it picks the task', () => {
+    const body = getSkill('vdd-implement')!.text;
+    const fresh = body.search(/^## Step \d+ — Start a fresh context/m);
+    const pick = body.search(/^## Step \d+ — Pick the task/m);
+    expect(fresh, 'no "Start a fresh context" step').toBeGreaterThan(-1);
+    expect(pick, 'no task-picking step').toBeGreaterThan(-1);
+    expect(fresh).toBeLessThan(pick);
+    const nextHeading = body.indexOf('\n## ', fresh + 1);
+    const step = body.slice(fresh, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of [
+      'anti-patterns.md:105-112',
+      'Include only what is relevant',
+      'constitution.md',
+    ]) {
+      expect(step, `the fresh-context step does not carry "${token}"`).toContain(token);
+    }
+  });
+
+  // Anti-Pattern 11 makes impact verification part of phase 8
+  // (references/anti-patterns.md:127-134), and the template fixes the report
+  // (references/artifact-templates.md:782-867). The skill collected six
+  // artifacts and called vdd_chain_validate, which has nothing to say about
+  // impact. `vdd_check{phase:'validate'}` fails closed (coverage.ts:82-90), so
+  // this stays a procedure: the assertion is that the step and its content
+  // exist, never that a tool enforces them.
+  it('vdd-validate verifies impact, not just traceability', () => {
+    const body = getSkill('vdd-validate')!.text;
+    const impact = body.search(/^## Step \d+ — Verify impact against the vision/m);
+    const submit = body.search(/^## Step \d+ — Submit the whole chain/m);
+    expect(impact, 'no "Verify impact against the vision" step').toBeGreaterThan(-1);
+    expect(submit, 'no chain-submission step').toBeGreaterThan(-1);
+    // After the submission, not before: the report is a conclusion written with
+    // the chain result in hand, and the human is handed both together.
+    expect(impact).toBeGreaterThan(submit);
+    const nextHeading = body.indexOf('\n## ', impact + 1);
+    const step = body.slice(impact, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of [
+      'Impact Metrics vs Targets',
+      'leading indicator',
+      'lagging indicator',
+      'instrumentation',
+      'coverage.ts:82-90',
+    ]) {
+      expect(step, `the impact step does not carry "${token}"`).toContain(token);
+    }
+  });
+
   it('lists every skill without its body', () => {
     const listed = listSkills();
     expect(listed.map((skill) => skill.name).sort()).toEqual(DIRECTORY_NAMES);
