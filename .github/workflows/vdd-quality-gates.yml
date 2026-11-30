@@ -10,12 +10,17 @@ on:
       - 'scripts/**'
       - 'skills/**'
       - 'vercel.json'
+      - 'compliance.json'
+      - '.github/workflows/**'
       - 'docs/**'
       - 'package.json'
       - 'server.json'
       - 'vitest.config.ts'
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   impact-chain-check:
