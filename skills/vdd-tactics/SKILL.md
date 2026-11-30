@@ -52,9 +52,16 @@ items you will write, and `declaredCounts.pillars` to the number of pillars you 
    `SP-### serves no known parent`, and an action left without a spec is not reported at all.
 4. The **first** action written for a pillar must serve only that pillar.
 5. Every action answers a row of the audit — the asset it reuses, the gap it closes, or the debt item it
-   clears. Name it inside the Action Item cell, never in a new column: `A-001 SSO (asset:
-   src/auth/session.ts:41)`, `A-002 export (gap: "no analytics pipeline")`, `A-003 validation (debt:
-   "no input validation")`. An action with no row behind it is a guess: delete it rather than write it.
+   clears. Name it inside the Action Item cell, never in a new column: `Implement SSO login for staff
+   to achieve faster sign-in (asset: src/auth/session.ts:41)`, `Export orders to CSV for analysts to
+   reconcile revenue (gap: "no analytics pipeline")`, `Reject malformed payloads for API clients to
+   avoid silent data loss (debt: "no input validation")`. An action with no row behind it is a guess:
+   delete it rather than write it.
+6. Write it in the form Anti-Pattern 6 fixes (`references/anti-patterns.md:66-73`):
+   `<verb> <object> for <audience> to achieve <outcome>` — "Implement responsive checkout flow for
+   mobile users to reduce cart abandonment", not "Improve UX". The specs phase reads this cell with
+   nothing else in hand, so an item naming no audience and no outcome is the one Anti-Pattern 20
+   (`:263-276`) records the AI inventing a spec around.
 
 ## Step 3 — Self-verify before submitting
 
@@ -73,6 +80,8 @@ Rows are `S-###`, columns are `A-###`.
 - Every action names its audit row in the **Action Item** cell, not in a new column. A gap no action
   closes is stated under **Warnings** in *S&T Assumptions (Tactics → Specs)* — that is what the line is
   for.
+- Every Action Item cell is `<verb> <object> for <audience> to achieve <outcome>`, with the audit row
+  appended.
 
 ## Step 4 — Submit
 
@@ -84,8 +93,8 @@ Call `vdd_check` once. It is the only tool this phase needs:
 
 ## Step 5 — Handle the result
 
-- `status: "PASS"` — the artifact satisfies A, B and C, and the tool says nothing about the audit. Move
-  on to `vdd-specs`.
+- `status: "PASS"` — the artifact satisfies A, B and C, and the tool says nothing about the audit or
+  about whether an action item is concrete enough to spec from. Move on to `vdd-specs`.
 - `status: "FAIL"` — read `coverage.matrix`. An empty row is a parent with no child; a child missing
   from every row is an orphan; `reasons` names each one in the order to fix them. Regenerate and
   resubmit, at most three times. After the third failure, show `reasons` to the human and stop.

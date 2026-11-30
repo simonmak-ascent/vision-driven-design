@@ -134,6 +134,27 @@ describe('skill manifest', () => {
     }
   });
 
+  // Anti-Pattern 6 fixes the form an action item must take so that the specs
+  // phase, which has no other context, does not invent one
+  // (references/anti-patterns.md:66-73). Step 2 generates the items and never
+  // named the form. Sliced to Step 2: the form belongs where the item is
+  // written, and a whole-body `toContain` would stay green if it were moved into
+  // a later summary and hollowed out here.
+  it('vdd-tactics writes action items a context-free agent can spec from', () => {
+    const body = getSkill('vdd-tactics')!.text;
+    const generate = body.search(/^## Step \d+ — Generate one action per pillar/m);
+    expect(generate, 'no action-generation step').toBeGreaterThan(-1);
+    const nextHeading = body.indexOf('\n## ', generate + 1);
+    const step = body.slice(generate, nextHeading === -1 ? undefined : nextHeading);
+    for (const token of [
+      'anti-patterns.md:66-73',
+      '<verb> <object> for <audience> to achieve <outcome>',
+      'cart abandonment',
+    ]) {
+      expect(step, `the action-generation step does not carry "${token}"`).toContain(token);
+    }
+  });
+
   it('lists every skill without its body', () => {
     const listed = listSkills();
     expect(listed.map((skill) => skill.name).sort()).toEqual(DIRECTORY_NAMES);
